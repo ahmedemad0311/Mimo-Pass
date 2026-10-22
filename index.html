@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mimo Pass - مولد كلمات السر المعقدة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0d0d0d;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 71, 87, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(255, 71, 87, 0.05) 0%, transparent 40%);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(22, 22, 22, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 71, 87, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 30px rgba(255, 71, 87, 0.1);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            color: #fff;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header h1 span {
+            color: #ff4757;
+            text-shadow: 0 0 12px rgba(255, 71, 87, 0.5);
+        }
+
+        .header p {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .output-box {
+            position: relative;
+            background: #151515;
+            border: 1px solid #2a2a2a;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .output-box:hover {
+            border-color: rgba(255, 71, 87, 0.4);
+        }
+
+        .password-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.25rem;
+            color: #ff4757;
+            letter-spacing: 2px;
+            word-break: break-all;
+            user-select: all;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: none;
+            color: #888;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 6px;
+            border-radius: 6px;
+        }
+
+        .copy-btn:hover {
+            color: #ff4757;
+            background: rgba(255, 71, 87, 0.1);
+        }
+
+        .strength-container {
+            margin-bottom: 25px;
+            background: #141414;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #222;
+        }
+
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .strength-bar {
+            height: 6px;
+            width: 100%;
+            background: #252525;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 10px;
+            transition: all 0.4s ease;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .label-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .length-val {
+            color: #ff4757;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #ff4757;
+            cursor: pointer;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #181818;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #262626;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s ease;
+        }
+
+        .option-item:hover {
+            border-color: #333;
+        }
+
+        .option-item input[type="checkbox"] {
+            accent-color: #ff4757;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .option-item span {
+            font-size: 0.85rem;
+            color: #ddd;
+        }
+
+        .generate-btn {
+            width: 100%;
+            background: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+        }
+
+        .generate-btn:hover {
+            background: #ff6b81;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #25d366;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+            opacity: 0;
+            transition: all 0.4s ease;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>Mimo <span>Pass</span> 🔐</h1>
+            <p>ولد كلمات سر فائقة الحماية بضغطة زر</p>
+        </div>
+
+        <div class="output-box">
+            <span class="password-text" id="passwordOutput">إضغط توليد</span>
+            <button class="copy-btn" id="copyBtn" title="نسخ إلى الحافظة">
+                <i class="far fa-copy"></i>
+            </button>
+        </div>
+
+        <div class="strength-container">
+            <div class="strength-header">
+                <span>قوة كلمة السر:</span>
+                <span id="strengthText" style="color: #888;">حدد الخيارات</span>
+            </div>
+            <div class="strength-bar">
+                <div class="strength-fill" id="strengthFill"></div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <div class="label-row">
+                    <span>طول كلمة السر</span>
+                    <span class="length-val" id="lengthVal">12</span>
+                </div>
+                <input type="range" id="lengthRange" min="6" max="32" value="12">
+            </div>
+
+            <div class="options-grid">
+                <label class="option-item">
+                    <input type="checkbox" id="uppercase" checked>
+                    <span>حروف كبيرة (A-Z)</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" id="lowercase" checked>
+                    <span>حروف صغيرة (a-z)</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" id="numbers" checked>
+                    <span>أرقام (0-9)</span>
+                </label>
+                <label class="option-item">
+                    <input type="checkbox" id="symbols" checked>
+                    <span>رموز خاصة (!@#$)</span>
+                </label>
+            </div>
+        </div>
+
+        <button class="generate-btn" id="generateBtn">
+            <i class="fas fa-key"></i> توليد كلمة سر
+        </button>
+    </div>
+
+    <div class="toast" id="toast">تم النسخ إلى الحافظة! 📋</div>
+
+    <script>
+        const passwordOutput = document.getElementById('passwordOutput');
+        const copyBtn = document.getElementById('copyBtn');
+        const lengthRange = document.getElementById('lengthRange');
+        const lengthVal = document.getElementById('lengthVal');
+        const uppercase = document.getElementById('uppercase');
+        const lowercase = document.getElementById('lowercase');
+        const numbers = document.getElementById('numbers');
+        const symbols = document.getElementById('symbols');
+        const generateBtn = document.getElementById('generateBtn');
+        const strengthText = document.getElementById('strengthText');
+        const strengthFill = document.getElementById('strengthFill');
+        const toast = document.getElementById('toast');
+
+        const chars = {
+            uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+            lowercase: 'abcdefghijklmnopqrstuvwxyz',
+            numbers: '0123456789',
+            symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+        };
+
+        lengthRange.addEventListener('input', () => {
+            lengthVal.textContent = lengthRange.value;
+            generatePassword();
+        });
+
+        function generatePassword() {
+            let availableChars = '';
+            if (uppercase.checked) availableChars += chars.uppercase;
+            if (lowercase.checked) availableChars += chars.lowercase;
+            if (numbers.checked) availableChars += chars.numbers;
+            if (symbols.checked) availableChars += chars.symbols;
+
+            if (!availableChars) {
+                passwordOutput.textContent = 'حدد خياراً واحداً';
+                updateStrength(0);
+                return;
+            }
+
+            let password = '';
+            const length = parseInt(lengthRange.value);
+
+            for (let i = 0; i < length; i++) {
+                const randomIndex = Math.floor(Math.random() * availableChars.length);
+                password += availableChars[randomIndex];
+            }
+
+            passwordOutput.textContent = password;
+            evaluateStrength(password, length);
+        }
+
+        function evaluateStrength(password, length) {
+            let score = 0;
+            if (length >= 10) score += 1;
+            if (length >= 16) score += 1;
+            if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
+            if (/[0-9]/.test(password)) score += 1;
+            if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+            updateStrength(score);
+        }
+
+        function updateStrength(score) {
+            if (score === 0) {
+                strengthFill.style.width = '0%';
+                strengthText.textContent = '-';
+            } else if (score <= 2) {
+                strengthFill.style.width = '33%';
+                strengthFill.style.background = '#ff4757';
+                strengthText.textContent = 'ضعيفة ⚠️';
+                strengthText.style.color = '#ff4757';
+            } else if (score <= 4) {
+                strengthFill.style.width = '66%';
+                strengthFill.style.background = '#ffa502';
+                strengthText.textContent = 'متوسطة 🛡️';
+                strengthText.style.color = '#ffa502';
+            } else {
+                strengthFill.style.width = '100%';
+                strengthFill.style.background = '#2ed573';
+                strengthText.textContent = 'قوية جداً 🔒';
+                strengthText.style.color = '#2ed573';
+            }
+        }
+
+        copyBtn.addEventListener('click', () => {
+            const text = passwordOutput.textContent;
+            if (text === 'إضغط توليد' || text === 'حدد خياراً واحداً') return;
+
+            navigator.clipboard.writeText(text).then(() => {
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            });
+        });
+
+        generateBtn.addEventListener('click', generatePassword);
+        [uppercase, lowercase, numbers, symbols].forEach(cb => {
+            cb.addEventListener('change', generatePassword);
+        });
+
+        generatePassword();
+    </script>
+</body>
+</html>
